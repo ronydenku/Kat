@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ContactSection, Footer } from './components/ContactAndFooter';
+import {
+  ContactSection,
+  Footer,
+  type ServiceSelection,
+} from './components/ContactAndFooter';
 import { LightboxModal } from './components/LightboxModal';
 import { Navbar, type NavSectionId } from './components/Navbar';
 import {
@@ -12,7 +16,7 @@ import type { PortfolioArtwork } from './data/portfolioData';
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('sobre-mi');
   const [selectedArtwork, setSelectedArtwork] = useState<PortfolioArtwork | null>(null);
-  const [selectedService, setSelectedService] = useState<string>('');
+  const [serviceSelection, setServiceSelection] = useState<ServiceSelection | null>(null);
 
   useEffect(() => {
     const sections: { id: string; navId: NavSectionId }[] = [
@@ -60,7 +64,10 @@ export default function App() {
   };
 
   const handleOrderService = (serviceName: string) => {
-    setSelectedService(serviceName);
+    setServiceSelection((prev) => ({
+      label: serviceName,
+      seq: (prev?.seq ?? 0) + 1,
+    }));
     setActiveSection('contacto');
     scrollToElement('contacto');
     window.setTimeout(() => {
@@ -69,11 +76,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-white">
-      <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-[#F5F3EE]">
+      <Navbar
+        activeSection={activeSection}
+        onNavigate={handleNavigate}
+        onPrimaryAction={() => handleNavigate('contacto')}
+      />
 
       <main className="flex-1">
-        <HeroSection />
+        <HeroSection
+          onOrderService={handleOrderService}
+          onExploreServices={() => handleNavigate('servicios')}
+        />
         <ServicesSection
           onSelectArtwork={setSelectedArtwork}
           onOrderService={handleOrderService}
@@ -81,8 +95,8 @@ export default function App() {
         />
         <EducationSkillsSection />
         <ContactSection
-          selectedService={selectedService}
-          onClearSelectedService={() => setSelectedService('')}
+          serviceSelection={serviceSelection}
+          onClearSelectedService={() => setServiceSelection(null)}
         />
       </main>
 
